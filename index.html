@@ -1438,6 +1438,27 @@ window.amSeed=function(btn){if(matchMedia('(prefers-reduced-motion: reduce)').ma
 /* alte Adressen /impressum und /datenschutz: 404.html leitet auf #impressum / #datenschutz */
 (function(){var m=/^#(impressum|datenschutz|revitalisierung|produkte)$/.exec(location.hash);if(!m)return;var a=document.querySelector('[data-dlg="dlg-'+m[1]+'"],a[data-drawer][href="#'+m[1]+'"]');if(a)addEventListener('load',function(){a.click()})})();
 </script>
+<script>/* 24.12 Zurück-Taste schliesst ein offenes Fenster, statt die Seite zu verlassen */
+(function(){
+  if(!window.MutationObserver||!history.pushState)return;
+  var ds=[].slice.call(document.querySelectorAll('dialog')),n=0;
+  function st(){return(history.state&&history.state.fenster)||0}
+  function offen(){return ds.filter(function(d){return d.open})}
+  function rest(v){try{history.scrollRestoration=v}catch(e){}}
+  if(st()){history.replaceState(null,'');rest('auto')}
+  new MutationObserver(function(){
+    var o=offen().length;
+    if(o>n){rest('manual');while(n<o){n++;history.pushState({fenster:n},'')}}
+    else if(o<n){var weg=o-n,da=st()===n;n=o;if(da)history.go(weg)}
+  }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
+  addEventListener('popstate',function(){
+    var s=st();
+    if(s<n){n=s;offen().slice(s).reverse().forEach(function(d){
+      if(d.id==='drawer'){if(d.classList.contains('in'))d.dispatchEvent(new Event('cancel',{cancelable:true}))}else d.close()})}
+    else if(s>n)history.go(n-s);
+    if(!s)rest('auto');
+  });
+})();</script>
 <script>/* Sicherung: laeuft das Skript oben nicht, ist trotzdem alles sichtbar */
 if(!window.umOk)[].forEach.call(document.querySelectorAll('.reveal,.rv,.rvl'),function(e){e.classList.add('in','shown')});</script>
 </body>
